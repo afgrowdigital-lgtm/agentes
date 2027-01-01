@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentes de trading (simulado)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--fundo:#e9eef2;--folha:#fff;--tinta:#14212b;--suave:#566672;--linha:#d5dde3;--outro:#a9b6bf;--foco:#1b64be;--lavado:#e3edf9;--ganho:#006c10;--perda:#b92c2d}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--fundo:#0f1a22;--folha:#17242e;--tinta:#e8eef2;--suave:#9fb0bc;--linha:#2b3b47;--outro:#5b6f7d;--foco:#6aabf1;--lavado:#1d3449;--ganho:#53c556;--perda:#f58485}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 24px 64px}
+h1,h2,.num,th{font-family:Bahnschrift,"Segoe UI",system-ui,sans-serif}
+h1{font-size:30px;line-height:1.15;font-weight:600;margin:0;text-wrap:balance}
+h2{font-size:20px;font-weight:600;margin:0}
+p{margin:0;max-width:72ch}
+.suave{color:var(--suave)}
+.ganho{color:var(--ganho)}.perda{color:var(--perda)}
+header{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:end;margin-bottom:20px}
+header p{margin-top:8px}
+#preco{text-align:right}
+#preco .num{font-size:30px;line-height:1.15}
+.vistas{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.vistas button{min-height:44px;padding:8px 16px;border-radius:8px;color:var(--suave)}
+.vistas button[aria-pressed=true]{background:var(--tinta);color:var(--fundo)}
+:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+#aviso{background:var(--folha);border-left:4px solid var(--perda);padding:12px 16px;margin-bottom:16px;max-width:none}
+[hidden]{display:none!important}
+.folha{background:var(--folha);border-radius:10px;overflow:hidden}
+.rola{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-weight:400;font-size:14px;color:var(--suave);text-align:left;white-space:nowrap}
+th,td{padding:10px 12px;border-bottom:1px solid var(--linha);vertical-align:top}
+th:first-child,td:first-child{padding-left:20px}th:last-child,td:last-child{padding-right:20px}
+.d{text-align:right;white-space:nowrap}.nq{white-space:nowrap}
+#agentes tbody tr{cursor:pointer}
+#agentes tbody tr:hover{background:color-mix(in srgb,var(--lavado) 45%,transparent)}
+#agentes tr.sel{background:var(--lavado)!important;box-shadow:inset 4px 0 var(--foco)}
+#agentes td button{padding:0;text-align:left;font-weight:600;min-height:28px}
+#agentes td small{display:block;color:var(--suave);font-size:14px;min-width:26ch}
+tfoot td{border-bottom:0;color:var(--suave)}
+.detalhe{display:grid;grid-template-columns:minmax(0,1fr) 300px;margin-top:20px}
+.graficos{padding:20px;min-width:0}
+.graficos h2+p{margin:4px 0 8px}
+.graficos h2:not(:first-child){margin-top:24px}
+aside{padding:20px;border-left:1px solid var(--linha)}
+aside p{margin:8px 0 0}
+.espera{background:var(--lavado);border-radius:8px;padding:12px;margin:16px 0}
+dl{display:grid;grid-template-columns:1fr auto;margin:0;font-variant-numeric:tabular-nums}
+dt,dd{margin:0;padding:7px 0;border-bottom:1px solid var(--linha)}dt{color:var(--suave)}dd{text-align:right}
+svg{display:block;width:100%;touch-action:pan-y}
+svg text{fill:var(--suave);font-size:13px}
+.graf{position:relative}
+.dica{position:absolute;top:0;pointer-events:none;background:var(--tinta);color:var(--fundo);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;width:max-content;max-width:250px;z-index:2}
+.dica div{display:flex;justify-content:space-between;gap:14px}
+.topo{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;padding:16px 20px 8px}
+.topo label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input{width:18px;height:18px;accent-color:var(--foco)}
+#ordens td.pq{min-width:30ch}
+.vazio{padding:8px 20px 24px}
+.sec{margin-top:20px}
+details{margin-top:20px;padding:14px 20px}summary{cursor:pointer;font-weight:600}details li{margin:8px 0;max-width:76ch}
+@media(max-width:860px){main{padding:20px 12px 48px}.detalhe{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--linha)}#preco{text-align:left}.graficos{padding:16px 12px}}
+@media(max-width:600px){#agentes :is(th,td):nth-child(2),#agentes :is(th,td):nth-child(n+5){display:none}#agentes :is(th,td){padding-left:8px;padding-right:8px}#agentes :is(th,td):first-child{padding-left:14px}#agentes td small{min-width:0}.vistas button{padding:8px 10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1 id="titulo">A carregar os preços…</h1><p class="suave">Dinheiro simulado com preços reais. Cada agente começa com 200 € e só negoceia Bitcoin.</p></div>
+  <div id="preco"><div class="num" id="btc"></div><div class="suave" id="hora"></div></div>
+</header>
+<div id="aviso" role="status" hidden></div>
+<div id="corpo" hidden>
+<div class="vistas" role="group" aria-label="Período">
+  <button data-v="vivo"></button><button data-v="ensaio"></button>
+</div>
+<div class="folha rola"><table id="agentes">
+  <thead><tr><th>Agente</th><th>Agora está</th><th class="d">Vale</th><th class="d">Lucro ou perda</th><th class="d">Vendas a ganhar</th><th class="d">Comissões</th><th class="d">Pior queda</th></tr></thead>
+  <tbody></tbody><tfoot></tfoot></table></div>
+<section class="folha detalhe">
+  <div class="graficos">
+    <h2 id="tg1"></h2><p class="suave">▲ compra, ▼ venda. Passa o rato para veres os valores.</p><div class="graf" id="g1"></div>
+    <h2>Quanto vale cada carteira</h2><p class="suave" id="leg2"></p><div class="graf" id="g2"></div>
+  </div>
+  <aside><h2 id="an"></h2><p id="ar"></p><p class="espera" id="af"></p><dl id="as"></dl></aside>
+</section>
+<section class="folha sec">
+  <div class="topo"><h2>Ordens</h2><label><input type="checkbox" id="so"><span id="sol"></span></label></div>
+  <p class="vazio suave" id="vazio" hidden></p>
+  <div class="rola"><table id="ordens"><thead><tr><th>Quando</th><th>Agente</th><th>Ordem</th><th class="d">Preço do BTC</th><th class="d">Valor</th><th class="d">Resultado</th><th>Porquê</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section class="folha sec" id="principal" hidden><div class="topo"><h2>Sistema principal, regra de 200 dias</h2></div>
+  <p class="vazio" id="pt"></p></section>
+<details class="folha"><summary>Como ler isto</summary><ul>
+  <li><b>Comissão:</b> cada ordem custa 0,80%, mais 0,05% de derrapagem. Comprar e vender ao mesmo preço perde cerca de 1,7%, por isso quem negoceia muito começa sempre atrás.</li>
+  <li><b>Lucro ou perda:</b> inclui o que ainda não foi vendido, ao preço de agora. Só as vendas contam como resultado fechado.</li>
+  <li><b>RSI:</b> vai de 0 a 100 e mede se o preço subiu ou desceu depressa nas últimas 14 horas. Abaixo de 25, caiu muito depressa.</li>
+  <li><b>Pior queda:</b> a maior descida da carteira desde o ponto mais alto. Mostra o que terias de aguentar.</li>
+  <li><b>Últimos 27 dias:</b> as mesmas regras aplicadas a preços que já aconteceram. Serve para aprender, não prova que funcionem daqui para a frente.</li>
+  <li><b>Um agente à frente não chega:</b> com vários a correr, algum ganha por sorte. Poucas vendas fechadas dizem muito pouco.</li>
+  <li>Os agentes decidem de hora a hora. As horas em que o PC esteve desligado são recuperadas quando o sistema volta a correr.</li>
+</ul></details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const f=(x,c=2)=>x.toLocaleString('pt-PT',{style:'currency',currency:'EUR',minimumFractionDigits:c,maximumFractionDigits:c});
+const sinal=x=>(x>=.005?'+':'')+f(Math.abs(x)<.005?0:x);
+const pc=x=>{x=Math.abs(x)<.0005?0:x;return(x>0?'+':'')+(x*100).toLocaleString('pt-PT',{minimumFractionDigits:1,maximumFractionDigits:1})+'%'};
+const cor=x=>x>=.005?'ganho':x<=-.005?'perda':'';
+const quando=t=>new Date(t*1000).toLocaleString('pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const dia=t=>new Date(t*1000).toLocaleDateString('pt-PT',{day:'numeric',month:'short'});
+function el(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+function sv(tag,at,txt){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;return e}
+let D,vista='vivo',sel='alvo';
+
+function grafico(caixa,series,marcas,rotulo,linhasDica){
+  // series: [{p:[[t,y]],cor,esp,tr}], todas no mesmo eixo
+  const L=caixa.clientWidth,A=250,mE=64,mD=12,mT=12,mB=26;
+  const ys=[...series.flatMap(s=>s.p.map(q=>q[1])),...marcas.map(m=>m.y)],ts=series[0].p.map(q=>q[0]);
+  let a=Math.min(...ys),b=Math.max(...ys);const folga=(b-a||b*.01)*.12;a-=folga;b+=folga;
+  const t0=ts[0],t1=Math.max(ts.at(-1),t0+3600);
+  const X=t=>mE+(t-t0)/(t1-t0)*(L-mE-mD),Y=v=>mT+(b-v)/(b-a)*(A-mT-mB);
+  const s=sv('svg',{viewBox:`0 0 ${L} ${A}`,height:A,role:'img','aria-label':rotulo});
+  const bruto=(b-a)/6,pot=10**Math.floor(Math.log10(bruto)),passo=[1,2,2.5,5,10].map(k=>k*pot).find(k=>k>=bruto);
+  for(let v=Math.ceil(a/passo)*passo;v<=b;v+=passo){s.append(sv('line',{x1:mE,x2:L-mD,y1:Y(v),y2:Y(v),stroke:'var(--linha)'}),sv('text',{x:mE-8,y:Y(v)+4,'text-anchor':'end'},f(v,passo<1?1:0)))}
+  const n=Math.max(2,Math.min(6,Math.floor(L/130)));
+  for(let i=0;i<n;i++){const t=t0+(t1-t0)*i/(n-1);s.append(sv('text',{x:X(t),y:A-6,'text-anchor':i?i==n-1?'end':'middle':'start'},t1-t0<3*86400?quando(t):dia(t)))}
+  for(const q of series)s.append(sv('path',{d:q.p.map((k,i)=>(i?'L':'M')+X(k[0]).toFixed(1)+' '+Y(k[1]).toFixed(1)).join(''),fill:'none',stroke:q.cor,'stroke-width':q.esp,'stroke-dasharray':q.tr||'none','stroke-linejoin':'round'}));
+  for(const m of marcas){const x=X(m.t),y=Y(m.y),k=m.tipo=='compra';s.append(sv('path',{d:k?`M${x} ${y-7}l7 12h-14z`:`M${x} ${y+7}l7 -12h-14z`,fill:k?'var(--foco)':'var(--tinta)',stroke:'var(--folha)','stroke-width':2}))}
+  const mira=sv('line',{y1:mT,y2:A-mB,stroke:'var(--suave)',visibility:'hidden'});s.append(mira);
+  const dica=el('div',null,'dica');dica.hidden=true;
+  s.addEventListener('pointermove',ev=>{
+    const t=t0+((ev.clientX-s.getBoundingClientRect().left)-mE)/(L-mE-mD)*(t1-t0);
+    const i=ts.reduce((m,v,j)=>Math.abs(v-t)<Math.abs(ts[m]-t)?j:m,0),x=X(ts[i]);
+    mira.setAttribute('x1',x);mira.setAttribute('x2',x);mira.setAttribute('visibility','visible');
+    dica.replaceChildren(el('span',quando(ts[i])),...linhasDica(ts[i],i).map(([n,v])=>{const d=el('div');d.append(el('span',n),el('b',v));return d}));
+    dica.hidden=false;dica.style.left=Math.max(0,Math.min(L-dica.offsetWidth,x<L/2?x+12:x-dica.offsetWidth-12))+'px'});
+  s.addEventListener('pointerleave',()=>{dica.hidden=true;mira.setAttribute('visibility','hidden')});
+  caixa.replaceChildren(s,dica);
+}
+
+function desenhar(){
+  const V=D.vistas[vista],ags=V.agentes,A=ags.find(a=>a.id==sel),ativos=ags.filter(a=>a.id!='manter'),M=ags.find(a=>a.id=='manter');
+  for(const b of document.querySelectorAll('.vistas button')){b.setAttribute('aria-pressed',b.dataset.v==vista);b.textContent=b.dataset.v=='vivo'?`Ao vivo, desde ${dia(D.vistas.vivo.inicio)}`:'Últimos 27 dias, repetidos'}
+  const melhores=ativos.filter(a=>a.stats.total>M.stats.total+.005).length;
+  const vendas=ativos.reduce((s,a)=>s+a.stats.fechadas,0);
+  $('titulo').textContent=vendas==0?'Os agentes ainda não fecharam nenhuma venda':melhores?`${melhores} de ${ativos.length} agentes à frente de comprar e não mexer`:'Nenhum agente está a ganhar a comprar e não mexer';
+  $('btc').textContent=f(D.preco,0);$('hora').textContent='Bitcoin às '+new Date(D.agora*1000).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+  const P=D.principal;$('principal').hidden=!P;
+  if(P)$('pt').textContent=`${P.parado?'Parado por perdas':P.dentro?'Com Bitcoin':'Em euros'}. Vale ${f(P.valor)}, contra ${f(P.referencia)} se tivesse comprado metade e não mexido. Compra acima de ${f(P.compra_acima,0)} e vende abaixo de ${f(P.vende_abaixo,0)}. Última verificação: ${quando(P.t)}. `+(P.ordens.length?'Ordens: '+P.ordens.map(o=>`${o.data} ${o.tipo.toLowerCase()} a ${f(o.preco,0)}`).join('; ')+'.':'Ainda sem ordens.');
+
+  $('agentes').tBodies[0].replaceChildren(...ags.map(a=>{
+    const r=el('tr',null,a.id==sel?'sel':''),n=el('td'),b=el('button',a.nome),x=a.stats;
+    b.setAttribute('aria-pressed',a.id==sel);b.dataset.a=a.id;n.append(b,el('small',a.regra));
+    r.append(n,el('td',a.dentro?'Com Bitcoin':'Em euros','nq'),el('td',f(x.valor),'d'),el('td',`${sinal(x.total)} (${pc(x.pct)})`,'d '+cor(x.total)),el('td',`${x.ganhas} de ${x.fechadas}`,'d'),el('td',f(x.comissoes),'d'),el('td',pc(x.queda),'d'));
+    r.onclick=()=>{sel=a.id;desenhar();document.querySelector(`[data-a="${a.id}"]`).focus({preventScroll:true})};return r}));
+  const T=k=>ags.reduce((s,a)=>s+a.stats[k],0),tr=el('tr'),tot=T('total');
+  tr.append(el('td','Todos juntos'),el('td'),el('td',f(T('valor')),'d'),el('td',`${sinal(tot)} (${pc(tot/(D.capital*ags.length))})`,'d '+cor(tot)),el('td',`${T('ganhas')} de ${T('fechadas')}`,'d'),el('td',f(T('comissoes')),'d'),el('td'));
+  $('agentes').tFoot.replaceChildren(tr);
+
+  const marcas=A.ordens.map(o=>({t:o.t,y:o.preco,tipo:o.tipo}));
+  $('tg1').textContent='Preço do Bitcoin e ordens do agente '+A.nome;
+  grafico($('g1'),[{p:V.precos,cor:'var(--suave)',esp:2}],marcas,`Preço do Bitcoin com ${marcas.length} ordens do agente ${A.nome}`,(t,i)=>{
+    const o=A.ordens.filter(o=>o.t==t);return[['Bitcoin',f(V.precos[i][1],0)],...o.map(o=>[o.tipo=='compra'?'Comprou a':'Vendeu a',f(o.preco,0)])]});
+  $('leg2').textContent=sel=='manter'?'Azul: Comprar e não mexer. Cinzento: os outros.':`Azul: ${A.nome}. Tracejado: Comprar e não mexer. Cinzento: os outros.`;
+  const inicio=[V.inicio-3600,D.capital],ser=a=>[inicio,...a.curva];
+  grafico($('g2'),[...ags.filter(a=>a.id!=sel&&a.id!='manter').map(a=>({p:ser(a),cor:'var(--outro)',esp:1.5})),...(sel=='manter'?[]:[{p:ser(M),cor:'var(--tinta)',esp:1.5,tr:'5 4'}]),{p:ser(A),cor:'var(--foco)',esp:2.5}],[],'Valor das carteiras dos cinco agentes ao longo do tempo',(t,i)=>ags.map(a=>[a.nome,f(ser(a)[i][1])]));
+
+  const x=A.stats;$('an').textContent=A.nome;$('ar').textContent=A.regra;$('af').textContent=(A.dentro?`Comprou a ${f(A.preco_compra,0)}. `:'')+A.falta+'.';
+  $('as').replaceChildren(...[['Lucros fechados',sinal(x.lucros),cor(x.lucros)],['Perdas fechadas',sinal(x.prejuizos),cor(x.prejuizos)],['Resultado fechado',sinal(x.realizado),cor(x.realizado)],['Ainda em aberto',sinal(x.aberto),cor(x.aberto)],['Vendas a ganhar',x.fechadas?`${x.ganhas} de ${x.fechadas}`:'Sem vendas'],['Melhor venda',x.melhor==null?'Sem vendas':sinal(x.melhor),cor(x.melhor||0)],['Pior venda',x.pior==null?'Sem vendas':sinal(x.pior),cor(x.pior||0)],['Comissões pagas',f(x.comissoes)],['Pior queda',pc(x.queda)]].flatMap(([k,v,c])=>[el('dt',k),el('dd',v,c)]));
+
+  $('sol').textContent='Só do agente '+A.nome;
+  const os=ags.filter(a=>!$('so').checked||a.id==sel).flatMap(a=>a.ordens.map(o=>({...o,nome:a.nome}))).sort((p,q)=>q.t-p.t);
+  $('vazio').hidden=os.length>0;$('ordens').hidden=!os.length;$('vazio').textContent=`Ainda sem ordens. ${A.falta}. Nos últimos 27 dias repetidos já há exemplos.`;
+  $('ordens').tBodies[0].replaceChildren(...os.map(o=>{const r=el('tr');
+    r.append(el('td',quando(o.t),'suave nq'),el('td',o.nome),el('td',o.tipo=='compra'?'▲ Compra':'▼ Venda','nq'),el('td',f(o.preco,0),'d'),el('td',f(o.eur),'d'),el('td',o.tipo=='venda'?`${sinal(o.resultado)} (${pc(o.pct)})`:'','d '+cor(o.resultado||0)),el('td',o.porque+(o.tipo=='venda'?` Teve Bitcoin durante ${o.horas} h.`:''),'pq'));return r}));
+}
+
+// Na nuvem os dados são feitos de hora a hora: aqui só se atualiza o preço e o valor das carteiras.
+async function precoAgora(){
+  const r=await fetch('https://api.kraken.com/0/public/Ticker?pair=XBTEUR'),p=+(await r.json()).result.XXBTZEUR.c[0];
+  if(!(p>0))return;
+  for(const v of Object.values(D.vistas))for(const a of v.agentes){const x=a.stats,d=a.btc*(p-D.preco);x.valor+=d;x.total+=d;x.aberto+=d;x.pct=x.total/D.capital}
+  D.preco=p;D.agora=Date.now()/1000;
+}
+async function carregar(){
+  try{
+    const r=await fetch('api?'+Date.now()),j=await r.json();if(!r.ok)throw Error('A Kraken não respondeu: '+j.erro);
+    D=j;const atraso=Date.now()/1000-D.agora;if(atraso>90)await precoAgora().catch(()=>{});$('corpo').hidden=false;
+    $('aviso').hidden=!D.falhas&&atraso<3*3600;$('aviso').textContent=atraso>=3*3600?`Os agentes não correm há ${Math.floor(atraso/3600)} horas. As ordens abaixo estão desatualizadas.`:D.falhas?'Faltam horas de preços porque o sistema esteve mais de 30 dias sem correr. Os resultados nesse período não são fiáveis.':'';
+    desenhar();
+  }catch(e){
+    $('aviso').hidden=false;$('aviso').textContent=(e instanceof TypeError?'A página perdeu a ligação. Confirma a internet ou, no PC, volta a abrir o abrir.bat.':e.message+'. Tento de novo dentro de um minuto.')+(D?` Os valores são das ${new Date(D.agora*1000).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}.`:'');
+    if(!D)$('titulo').textContent='Sem preços neste momento';
+  }
+}
+document.querySelectorAll('.vistas button').forEach(b=>b.onclick=()=>{vista=b.dataset.v;desenhar()});
+$('so').onchange=desenhar;let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>D&&desenhar(),150)});
+carregar();setInterval(carregar,60000);
+</script>
+</body>
+</html>

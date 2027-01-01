@@ -1,0 +1,9 @@
+{
+  "capital_simulado_eur": 200,
+  "media_dias": 200,
+  "banda": 0.05,
+  "exposicao_maxima": 0.5,
+  "paragem_queda": 0.25,
+  "comissao": 0.008,
+  "derrapagem_teste": 0.0005
+}

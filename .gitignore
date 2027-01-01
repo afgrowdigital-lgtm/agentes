@@ -1,0 +1,6 @@
+__pycache__/
+site/
+.claude/
+PLANO.md
+*.bat
+*.tmp
